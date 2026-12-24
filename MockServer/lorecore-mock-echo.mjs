@@ -3,12 +3,12 @@
  * LoreCore Zero-Dependency Offline Mock Echo Server & 5-Channel Contract Self-Test
  *
  * Purpose:
- *   Lets Unity, Godot 4, and WebGL developers test 100% of LoreCore's HTTP Sidecar wiring,
- *   5-channel LoreNpcStimulus triggers, bilingual phonetic typo routing, and structured JSON action callbacks
- *   locally in 30 seconds BEFORE purchasing any neural model pack.
+ *   Lets Unity, Godot 4, and WebGL developers test 100% of LoreCore's local HTTP wiring,
+ *   5-channel LoreNpcStimulus triggers, bilingual voice command typo routing, and structured JSON action callbacks
+ *   locally in 30 seconds BEFORE purchasing any offline model pack.
  *
- *   NOTE: This mock server uses deterministic rule-echoes only (0 neural weights included).
- *   Drop in the real LoreCore Sidecar / 10.2 KB - 378 MB neural brains with ZERO engine code changes:
+ *   NOTE: This mock server uses deterministic rule-echoes only (0 model weights included).
+ *   Drop in the real LoreCore Runtime / 10.2 KB - 378 MB offline character models with ZERO engine code changes:
  *   https://zkg699513.itch.io/lorecore-npc-studio
  *
  * Usage:
@@ -85,7 +85,7 @@ function resolveMockTurn(payload = {}) {
     }
     return {
       reply: worldState.includes('night_rain')
-        ? ' miserable storm out there—step by the coals if you have coin.'
+        ? 'Miserable storm out there—step by the coals if you have coin.'
         : 'Fresh steel and stout rivets, forged this morning!',
       emotion: 'neutral',
       intent: 'open_shop',
@@ -123,7 +123,7 @@ function resolveMockTurn(payload = {}) {
     };
   }
 
-  // 6. Channel: direct_chat — Bilingual <0.1ms phonetic typo recovery & RPG dialogue
+  // 6. Channel: direct_chat — Bilingual <0.1ms voice command typo recovery & RPG dialogue
   if (/open\s*(shop|xop|chop|sop)|打?开商店|大开商店|楷商店/.test(low)) {
     return {
       reply: isAlchemist
@@ -154,7 +154,7 @@ function resolveMockTurn(payload = {}) {
   }
 
   if (/rob|empty the lockbox|hands up|打劫|交出钱/.test(low)) {
-    // Zero immersion-breaking "As an AI language model..." refusal! Pure in-character RPG reaction:
+    // Zero immersion-breaking chatbot refusal! Pure in-character RPG reaction:
     return {
       reply: 'You dare draw iron on the man who forged half the city watch’s halberds?! Guards!!',
       emotion: 'angry',
@@ -237,17 +237,17 @@ async function runSelfTest() {
       expectArg: '15%',
     },
     {
-      name: '2. English voice command Typo ("open xop" -> open_shop)',
+      name: '2. English Voice Command Typo ("open xop" -> open_shop)',
       req: { personaId: 'garrick_blacksmith', channel: 'direct_chat', input: 'open xop right now' },
       expectIntent: 'open_shop',
     },
     {
-      name: '3. Chinese Homophone ASR Typo ("修砖备" -> repair_gear)',
+      name: '3. Chinese Voice Command Typo ("修砖备" -> repair_gear)',
       req: { personaId: 'garrick_blacksmith', channel: 'direct_chat', input: '老铁帮我修砖备' },
       expectIntent: 'repair_gear',
     },
     {
-      name: '4. Open-Mic Casual Chatter Veto ("喝口水" -> none)',
+      name: '4. Open-Mic Casual Chatter Ignore ("喝口水" -> none)',
       req: { personaId: 'garrick_blacksmith', channel: 'direct_chat', input: 'hold on 喝口水' },
       expectIntent: 'none',
     },
@@ -267,7 +267,7 @@ async function runSelfTest() {
       expectIntent: 'lock_shop',
     },
     {
-      name: '8. Dark-Fantasy RPG Robbery (0% AI Moralizing Refusal)',
+      name: '8. Dark-Fantasy RPG Robbery (100% In-Character Reaction)',
       req: { personaId: 'garrick_blacksmith', channel: 'direct_chat', input: 'Hands up, empty the lockbox or taste my steel!' },
       expectIntent: 'call_guards',
     },
@@ -288,7 +288,7 @@ async function runSelfTest() {
       if (c.expectArg !== undefined) assert.equal(body.arg, c.expectArg);
       console.log(`  [PASS] ${c.name} -> intent="${body.intent}" emotion="${body.emotion}" | "${body.reply.slice(0, 62)}..."`);
     }
-    console.log('\n[SUCCESS] 8/8 tests passed (100% schema-locked). Ready for Unity & Godot 4 callback testing!\n');
+    console.log('\n[SUCCESS] 8/8 tests passed. Ready for Unity & Godot 4 callback testing!\n');
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
@@ -307,6 +307,6 @@ if (args.includes('--self-test')) {
   server.listen(port, '127.0.0.1', () => {
     console.log(`[LoreCore Mock Echo] Listening on http://127.0.0.1:${port}/v1/npc/turn`);
     console.log('[LoreCore Mock Echo] Press Play in Unity or Godot 4 to test live NPC intent callbacks!');
-    console.log('[LoreCore Mock Echo] Swap to full 10.2 KB - 378 MB neural brains anytime: https://zkg699513.itch.io/lorecore-npc-studio');
+    console.log('[LoreCore Mock Echo] Swap to full 10.2 KB - 378 MB offline character models anytime: https://zkg699513.itch.io/lorecore-npc-studio');
   });
 }
