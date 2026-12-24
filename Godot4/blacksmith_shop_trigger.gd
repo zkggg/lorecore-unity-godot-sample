@@ -12,7 +12,7 @@ func _ready() -> void:
 	intent_triggered.connect(func(intent: String, arg: String):
 		print("[LoreCore Intent] ", intent, "(", arg, ")")
 	)
-	speak_to_npc("open xop right now")          # <0.1ms phonetic ASR recovery -> "open_shop"
+	speak_to_npc("open xop right now")          # Instant voice typo recovery -> "open_shop"
 	trigger_passby_bark(["weapon_drawn"])       # Guard autonomously warns armed passerby!
 
 func speak_to_npc(player_text: String) -> void:
