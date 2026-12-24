@@ -4,7 +4,7 @@
  *
  * Purpose:
  *   Lets Unity, Godot 4, and WebGL developers test 100% of LoreCore's HTTP Sidecar wiring,
- *   5-channel LoreNpcStimulus triggers, bilingual phonetic typo routing, and GBNF JSON callbacks
+ *   5-channel LoreNpcStimulus triggers, bilingual phonetic typo routing, and structured JSON action callbacks
  *   locally in 30 seconds BEFORE purchasing any neural model pack.
  *
  *   NOTE: This mock server uses deterministic rule-echoes only (0 neural weights included).
@@ -237,7 +237,7 @@ async function runSelfTest() {
       expectArg: '15%',
     },
     {
-      name: '2. English Phonetic ASR Typo ("open xop" -> open_shop)',
+      name: '2. English voice command Typo ("open xop" -> open_shop)',
       req: { personaId: 'garrick_blacksmith', channel: 'direct_chat', input: 'open xop right now' },
       expectIntent: 'open_shop',
     },
@@ -273,7 +273,7 @@ async function runSelfTest() {
     },
   ];
 
-  console.log('\n[LoreCore Mock Echo] Running 8-case 5-channel HTTP & GBNF schema self-test...');
+  console.log('\n[LoreCore Mock Echo] Running 8-case 5-channel HTTP & JSON callback self-test...');
   try {
     for (const c of cases) {
       const resp = await fetch(endpoint, {
