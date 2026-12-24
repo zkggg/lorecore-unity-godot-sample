@@ -17,7 +17,7 @@ public class BlacksmithShopTrigger : MonoBehaviour
     {
         if (npc == null) npc = gameObject.AddComponent<LoreCoreMockAgent>();
 
-        // Guaranteed 100% deterministic GBNF JSON enum intents ("open_shop", "repair_gear", "grant_discount", "lock_shop")
+        // Structured gameplay action callbacks ("open_shop", "repair_gear", "grant_discount", "lock_shop")
         npc.OnIntentTriggered += (intent, arg) =>
             Debug.Log($"[LoreCore Intent] {intent}({arg})");
 
