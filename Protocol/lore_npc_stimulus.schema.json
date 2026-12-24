@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LoreNpcStimulusAndResponseContract",
+  "version": "1.1.0",
+  "description": "Open 5-channel game-world stimulus input & 100% GBNF-locked NPC response contract for LoreCore NPC Studio.",
+  "definitions": {
+    "LoreNpcStimulus": {
+      "type": "object",
+      "required": [
+        "channel",
+        "gameStateFlags"
+      ],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": [
+            "direct_chat",
+            "proximity_passby",
+            "overheard_chat",
+            "world_state_shift",
+            "witnessed_action"
+          ]
+        },
+        "utterance": {
+          "type": "string",
+          "description": "Player speech, overheard teammate whisper, world event code, or witnessed action tag."
+        },
+        "gameStateFlags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "low_hp",
+              "weapon_drawn",
+              "night_rain",
+              "hero_fame"
+            ]
+          }
+        },
+        "personaSliders": {
+          "type": "object",
+          "properties": {
+            "temper": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "greed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trust": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    },
+    "LoreNpcResponse": {
+      "type": "object",
+      "required": [
+        "reply",
+        "emotion",
+        "intent",
+        "arg"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reply": {
+          "type": "string"
+        },
+        "emotion": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "warm",
+            "greedy",
+            "suspicious",
+            "angry",
+            "alarmed",
+            "grateful"
+          ]
+        },
+        "intent": {
+          "type": "string",
+          "enum": [
+            "none",
+            "open_shop",
+            "repair_gear",
+            "grant_discount",
+            "raise_price",
+            "heal_player",
+            "warn_weapon",
+            "call_guards",
+            "lock_shop",
+            "share_rumor"
+          ]
+        },
+        "arg": {
+          "type": "string"
+        },
+        "secondaryIntent": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
