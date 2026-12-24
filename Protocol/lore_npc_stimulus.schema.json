@@ -1,16 +1,22 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "LoreNpcStimulusAndResponseContract",
+  "title": "LoreCoreTurnWireContract",
   "version": "1.1.0",
-  "description": "Open 5-channel game-world stimulus input & 100% GBNF-locked NPC response contract for LoreCore NPC Studio.",
+  "endpoint": "POST /v1/npc/turn (default 127.0.0.1:8787)",
   "definitions": {
-    "LoreNpcStimulus": {
+    "LoreTurnRequest": {
       "type": "object",
       "required": [
-        "channel",
-        "gameStateFlags"
+        "channel"
       ],
       "properties": {
+        "personaId": {
+          "type": "string",
+          "examples": [
+            "garrick_blacksmith",
+            "lyra_alchemist"
+          ]
+        },
         "channel": {
           "type": "string",
           "enum": [
@@ -21,45 +27,40 @@
             "witnessed_action"
           ]
         },
-        "utterance": {
-          "type": "string",
-          "description": "Player speech, overheard teammate whisper, world event code, or witnessed action tag."
+        "input": {
+          "type": "string"
         },
-        "gameStateFlags": {
+        "speaker": {
+          "type": "string",
+          "default": "player"
+        },
+        "playerState": {
           "type": "array",
           "items": {
             "type": "string",
             "enum": [
               "low_hp",
               "weapon_drawn",
-              "night_rain",
               "hero_fame"
             ]
           }
         },
-        "personaSliders": {
-          "type": "object",
-          "properties": {
-            "temper": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "greed": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "trust": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            }
+        "worldState": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "night_rain",
+              "siege_alarm"
+            ]
           }
+        },
+        "memorySummary": {
+          "type": "string"
         }
       }
     },
-    "LoreNpcResponse": {
+    "LoreTurnResponse": {
       "type": "object",
       "required": [
         "reply",
@@ -75,6 +76,7 @@
         "emotion": {
           "type": "string",
           "enum": [
+            "idle",
             "neutral",
             "warm",
             "greedy",
@@ -100,9 +102,6 @@
           ]
         },
         "arg": {
-          "type": "string"
-        },
-        "secondaryIntent": {
           "type": "string"
         }
       }
