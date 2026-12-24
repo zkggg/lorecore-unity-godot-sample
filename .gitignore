@@ -1,0 +1,30 @@
+# Godot 4+
+.godot/
+.import/
+*.import
+export.cfg
+export_presets.cfg
+*.translation
+override.cfg
+
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+*.unityproj
+
+# Node / Local tooling
+node_modules/
+npm-debug.log*
+
+# OS metadata
+.DS_Store
+__MACOSX/
+Thumbs.db
+Desktop.ini
