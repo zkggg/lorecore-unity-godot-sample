@@ -1,44 +1,38 @@
-# LoreCore — 6-Line Offline Reactive AI NPC Sample (Unity / Godot 4 / WebGL)
+# LoreCore — Offline Reactive AI NPC Plugin & Sample (Godot 4 Addon / Unity / WebGL)
 
 **English** | **[简体中文 (README.zh-CN.md)](README.zh-CN.md)**
 
-Add **100% offline, in-character reactive NPCs** to your Unity, Godot 4, or WebGL game—scaling from **10 KB** for lightweight crowd NPCs up to **378 MB** for deep free-form RPG characters, with **5 game-world reaction modes**, **reliable structured action callbacks**, **instant bilingual voice command support**, and **zero native C++ `.dll / .dylib / .so` plugins**.
+Add **100% offline, in-character reactive NPCs** to your Godot 4, Unity, or WebGL game—scaling from **10 KB** for lightweight crowd NPCs up to **378 MB** for deep free-form RPG characters, with **5 game-world reaction modes**, **reliable structured action callbacks**, **instant bilingual voice command support**, and **zero native C++ `.dll / .dylib / .so` or GDExtension binaries**.
 
-[![Play Live 1280x800 Dual-NPC Sandbox on itch.io](docs/lorecore-dual-npc-arena.png)](https://zkg699513.itch.io/lorecore-npc-studio)
+[![LoreCore Godot 4 Addon & 5-Channel Editor Test Dock](docs/godot-asset-store-thumb-1280x720.png)](https://zkg699513.itch.io/lorecore-npc-studio)
 
 > **Playable 1280×800 Dual-NPC Browser Sandbox (No Install Required):**
 > Walk past, whisper near, or haggle with two contrasting NPCs side-by-side (a fiery greedy blacksmith vs. a calm generous royal alchemist) across `10 KB`, `100 KB`, `1 MB`, and `10 MB` tiers right in your browser:
 > **[https://zkg699513.itch.io/lorecore-npc-studio](https://zkg699513.itch.io/lorecore-npc-studio)**
 
-## Test Engine Callbacks Locally in 30 Seconds (Zero-Dependency Mock Server)
+## 1. Godot 4 Official Plugin Quickstart (`addons/lorecore_npc`)
 
-Want to verify how your Unity or Godot 4 project receives NPC dialogue, emotions, and gameplay action callbacks **before** purchasing a model pack? Run the included zero-dependency Mock Echo Server (Node.js 18+, no `npm install` needed):
+This repository ships a standard Godot 4 Asset Library plugin under [`addons/lorecore_npc`](addons/lorecore_npc) with **zero external setup required** to test:
 
-```bash
-# 1. Run 8 automated gameplay trigger & callback checks (< 120 ms):
-node MockServer/lorecore-mock-echo.mjs --self-test
+1. **Install**: Install **LoreCore Offline AI NPC** from Godot's in-editor **AssetLib** tab (or copy `addons/lorecore_npc` into your project's `res://addons/lorecore_npc`).
+2. **Enable**: Open **Project -> Project Settings -> Plugins** and toggle **LoreCore Offline AI NPC** on.
+3. **Test Instantly in the Editor**: Click **LoreCore NPC** in Godot's bottom panel to fire all 5 gameplay triggers (`Direct Chat`, `Pass-By Bark`, `Overheard Whisper`, `World Event`, `Witnessed Action`)—works out-of-the-box via its built-in offline preview responder even before starting `:8787`!
+4. **Add to Any Scene (`Ctrl+A`)**: Search for **`LoreCoreNpc`**, attach it to your NPC, or press **F6** on `res://addons/lorecore_npc/examples/blacksmith_demo.tscn`:
 
-# 2. Start the local Mock endpoint on 127.0.0.1:8787/v1/npc/turn,
-#    then press Play in Unity or F6 in Godot 4!
-node MockServer/lorecore-mock-echo.mjs
+```gdscript
+@onready var npc: LoreCoreNpc = $LoreCoreNpc
+
+func _ready() -> void:
+	npc.intent_triggered.connect(func(intent: String, arg: String) -> void:
+		print("Action: ", intent, " -> ", arg)
+	)
+	npc.speak_to_npc("open xop right now") # Instant voice typo recovery -> "open_shop"
+	npc.trigger_passby_bark(PackedStringArray(["low_hp"]), PackedStringArray(["night_rain"]))
 ```
 
-*(Note: `lorecore-mock-echo.mjs` returns fixed sample replies so you can test your game's event wiring for free. When you switch to the full LoreCore runtime from itch.io, your Unity/Godot caller code needs **zero changes**.)*
+*(Note: Per Godot Asset Library packaging conventions, `.gitattributes` keeps GitHub ZIP archives restricted cleanly to `addons/lorecore_npc/` so Godot's AssetLib installer never clutters your project root. To fetch the Unity C# sample and Node.js Mock Server as well, run `git clone https://github.com/zkggg/lorecore-unity-godot-sample.git`.)*
 
-## What LoreCore Lets Your NPCs Do
-
-- **React to the Game World—Not Just a Chat Box (5 Trigger Modes)**:
-  - **Direct Chat**: Free-form haggling, bartering, bribery, apologies, threats, and quest rumors.
-  - **Pass-By Barks**: When a player limps past at `15% HP` or walks by with a `Weapon Drawn` without opening a chat window, NPCs speak up automatically based on their personality.
-  - **Overheard Whispers**: NPCs overhear the player talking to a teammate nearby and chime in naturally.
-  - **World Events**: Broadcast siege alarms, midnight storms, or town festivals—merchants bolt their shutters or announce festive deals automatically.
-  - **Witnessed Actions**: NPCs react on the spot when they catch the player lockpicking, drawing a weapon, or helping town guards.
-- **Stay 100% In-Character & Stream-Safe**: Dark-fantasy robbery, sword-drawing, and guard bribery trigger authentic in-world reactions—never immersion-breaking chatbot lectures—while keeping output clean for Twitch, YouTube, and Steam livestreams.
-- **Drive Game Systems Reliably**: Every response returns clean structured fields (`reply`, `emotion`, `intent`, `arg`) ready to open shops, repair armor, grant discounts, or alert guards without breaking your UI parser.
-- **Understand Accents & Voice Typos (< 0.1 ms, 0 VRAM)**: Recognizes noisy speech-to-text inputs in English and Chinese (such as `"open xop" -> "open_shop"`) while ignoring casual open-mic background chatter.
-- **Ship Across Every Platform Without Native DLL Headaches**: Pure C# and GDScript integration works across Windows, macOS, Linux, consoles, mobile, and WebGL.
-
-## 1. Unity C# Quickstart (6 Lines, Zero Native DLLs)
+## 2. Unity C# Quickstart (6 Lines, Zero Native DLLs)
 
 Full runnable script: [`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs)
 
@@ -55,17 +49,34 @@ npc.TriggerPassByBark(new[] { "low_hp" }, new[] { "night_rain" });
 npc.TriggerOverheard("Keep quiet—we sneak into the northern dragon vault tonight!");
 ```
 
-## 2. Godot 4.x GDScript Quickstart (Zero GDExtension)
+## 3. Optional Zero-Dependency Local HTTP Mock Server (Unity & Godot 4)
 
-Full runnable script: [`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd)
+Want to test live HTTP requests on `127.0.0.1:8787/v1/npc/turn` before dropping in a commercial model pack? Run the included zero-dependency Node.js 18+ Mock Echo Server (no `npm install` needed):
 
-```gdscript
-intent_triggered.connect(func(intent: String, arg: String): print("Action: ", intent, " -> ", arg))
-speak_to_npc("open xop right now")          # Instant voice typo recovery -> "open_shop"
-trigger_passby_bark(["weapon_drawn"])       # NPC automatically warns armed passerby!
+```bash
+# 1. Run 8 automated gameplay trigger & callback checks (< 120 ms):
+node MockServer/lorecore-mock-echo.mjs --self-test
+
+# 2. Start the local Mock endpoint on 127.0.0.1:8787/v1/npc/turn:
+node MockServer/lorecore-mock-echo.mjs
 ```
 
-## 3. Choose the Right Model Size for Every Character (`10 KB` → `378 MB`)
+When you switch to the full offline LoreCore Runtime from itch.io, your Godot 4 and Unity caller code needs **zero changes**.
+
+## What LoreCore Lets Your NPCs Do
+
+- **React to the Game World—Not Just a Chat Box (5 Trigger Modes)**:
+  - **Direct Chat**: Free-form haggling, bartering, bribery, apologies, threats, and quest rumors.
+  - **Pass-By Barks**: When a player limps past at `15% HP` or walks by with a `Weapon Drawn` without opening a chat window, NPCs speak up automatically based on their personality.
+  - **Overheard Whispers**: NPCs overhear the player talking to a teammate nearby and chime in naturally.
+  - **World Events**: Broadcast siege alarms, midnight storms, or town festivals—merchants bolt their shutters or announce festive deals automatically.
+  - **Witnessed Actions**: NPCs react on the spot when they catch the player lockpicking, drawing a weapon, or helping town guards.
+- **Stay 100% In-Character & Stream-Safe**: Dark-fantasy robbery, sword-drawing, and guard bribery trigger authentic in-world reactions—never immersion-breaking chatbot lectures—while keeping output clean for Twitch, YouTube, and Steam livestreams.
+- **Drive Game Systems Reliably**: Every response returns clean structured fields (`reply`, `emotion`, `intent`, `arg`) ready to open shops, repair armor, grant discounts, or alert guards without breaking your UI parser.
+- **Understand Accents & Voice Typos (< 0.1 ms, 0 VRAM)**: Recognizes noisy speech-to-text inputs in English and Chinese (such as `"open xop" -> "open_shop"`) while ignoring casual open-mic background chatter.
+- **Ship Across Every Platform Without Native Binary Headaches**: Pure GDScript and C# integration exports cleanly across Windows, macOS, Linux, consoles, mobile, and Web.
+
+## Choose the Right Model Size for Every Character (`10 KB` → `378 MB`)
 
 | Model Name | Package Footprint | Best Used For |
 | :--- | :--- | :--- |
@@ -78,12 +89,13 @@ trigger_passby_bark(["weapon_drawn"])       # NPC automatically warns armed pass
 
 ## Repository Contents
 
+- [`addons/lorecore_npc/`](addons/lorecore_npc) — Standard Godot 4 Asset Library plugin (`plugin.cfg`, custom `LoreCoreNpc` node, 5-channel Editor Test Dock, runnable `blacksmith_demo.tscn`, self-contained `README.md` & `LICENSE`)
 - [`README.zh-CN.md`](README.zh-CN.md) — 简体中文接入指南与功能概览
 - [`MockServer/lorecore-mock-echo.mjs`](MockServer/lorecore-mock-echo.mjs) — Zero-dependency local `/v1/npc/turn` Mock server & 8-case callback self-test
 - [`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs) — Runnable Unity C# caller & local Mock connector
-- [`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd) — Runnable Godot 4 GDScript caller
+- [`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd) — Minimal single-file Godot 4 GDScript caller
 - [`Protocol/lore_npc_stimulus.schema.json`](Protocol/lore_npc_stimulus.schema.json) — Request & response JSON format specification
-- [`LICENSE`](LICENSE) — MIT License for the sample caller scripts in this repository
+- [`LICENSE`](LICENSE) — MIT License
 
 ## Live Demo & Commercial SDK
 
