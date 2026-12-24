@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/lorecore_npc/examples/blacksmith_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://addons/lorecore_npc/lorecore_npc.gd" id="2_npc"]
+
+[node name="BlacksmithDemo" type="Node"]
+script = ExtResource("1_demo")
+
+[node name="LoreCoreNpc" type="Node" parent="."]
+script = ExtResource("2_npc")
+persona_id = "garrick_blacksmith"
+print_replies_to_output = true
