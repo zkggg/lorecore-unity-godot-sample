@@ -1,44 +1,38 @@
-# LoreCore — 6 行代码接入离线游戏 AI NPC 示例（Unity / Godot 4 / WebGL）
+# LoreCore — 离线游戏 AI NPC 标准插件与跨引擎示例（Godot 4 Addon / Unity / WebGL）
 
 **[English (README.md)](README.md)** | **简体中文**
 
-为 Unity、Godot 4 与 WebGL 游戏装上 **100% 纯离线、零云端账单、随时对游戏世界做出反应的智能 NPC**——提供从 **10 KB** 超轻量级到 **378 MB** 深度自由对话级的六档模型选择，支持 **5 种游戏场景主动触发**、**稳定的游戏动作与情绪回调**、**中英语音指令容错**，且**全程无需任何 C++ `.dll / .dylib / .so` 原生动态库**。
+为 Godot 4、Unity 与 WebGL 游戏装上 **100% 纯离线、零云端账单、随时对游戏世界做出反应的智能 NPC**——提供从 **10 KB** 超轻量级到 **378 MB** 深度自由对话级的六档模型选择，支持 **5 种游戏场景主动触发**、**稳定的游戏动作与情绪回调**、**中英语音指令容错**，且**全程无需任何 C++ `.dll / .dylib / .so` 或 GDExtension 原生动态库**。
 
-[![在 itch.io 浏览器内直接试玩 1280x800 双 NPC 同屏沙盒](docs/lorecore-dual-npc-arena.png)](https://zkg699513.itch.io/lorecore-npc-studio)
+[![LoreCore Godot 4 标准插件与编辑器底部五通道测试台](docs/godot-asset-store-thumb-1280x720.png)](https://zkg699513.itch.io/lorecore-npc-studio)
 
 > **免安装 1280×800 网页双 NPC 实时试玩：**
 > 直接在浏览器里同时测试两个性格截然不同的角色（火爆贪财的铁匠 vs. 温和慷慨的皇家药师），实时切换 `10 KB`、`100 KB`、`1 MB`、`10 MB` 四档模型与残血/拔刀状态：
 > **[https://zkg699513.itch.io/lorecore-npc-studio](https://zkg699513.itch.io/lorecore-npc-studio)**
 
-## 30 秒本地联调体验（零依赖 Mock 回声测试脚本）
+## 1. Godot 4 官方标准插件快速上手（`addons/lorecore_npc`）
 
-买正式包之前，想先在自己的 Unity 或 Godot 4 项目里试一下事件回调怎么接？直接运行仓库自带的零依赖 Mock 脚本即可（仅需 Node.js 18+，无需 `npm install`）：
+本仓库已内置符合 Godot 4 官方 Asset Library 规范的完整插件目录 [`addons/lorecore_npc`](addons/lorecore_npc)，**无需提前启动任何外部服务即可开箱即测**：
 
-```bash
-# 1. 一键跑完 8 组游戏触发场景与回调格式自检（耗时小于 120 毫秒）：
-node MockServer/lorecore-mock-echo.mjs --self-test
+1. **安装插件**：在 Godot 4 编辑器顶部 **AssetLib** 搜索安装 **LoreCore Offline AI NPC**（或将 `addons/lorecore_npc` 复制到项目的 `res://addons/lorecore_npc`）。
+2. **启用插件**：打开 **项目 -> 项目设置 -> 插件（Project Settings -> Plugins）**，勾选启用 **LoreCore Offline AI NPC**。
+3. **编辑器底部一键联调**：点击编辑器底部的 **LoreCore NPC** 面板，即可一键点击测试全部 5 种游戏触发场景（当面砍价、语音错字、残血路过、拔剑警告、旁听密谋、攻城落锁、撬锁抓包）——插件自带零配置离线预览响应，不启动外部进程也能直接在编辑器里跑通全部信号！
+4. **挂载节点（`Ctrl+A`）**：在任意场景中按 `Ctrl+A` 搜索添加 **`LoreCoreNpc`** 节点，或直接打开 `res://addons/lorecore_npc/examples/blacksmith_demo.tscn` 按 **F6** 运行：
 
-# 2. 在本地 127.0.0.1:8787/v1/npc/turn 启动联调服务，
-#    随后直接在 Unity 点 Play 或在 Godot 4 按 F6 就能看到控制台实时触发游戏动作！
-node MockServer/lorecore-mock-echo.mjs
+```gdscript
+@onready var npc: LoreCoreNpc = $LoreCoreNpc
+
+func _ready() -> void:
+	npc.intent_triggered.connect(func(intent: String, arg: String) -> void:
+		print("触发动作: ", intent, " -> ", arg)
+	)
+	npc.speak_to_npc("open xop right now") # 语音错字秒级识别 -> "open_shop"
+	npc.trigger_passby_bark(PackedStringArray(["low_hp"]), PackedStringArray(["night_rain"]))
 ```
 
-*（说明：`lorecore-mock-echo.mjs` 返回固定测试台词，方便你免费验证游戏端的回调接线；后续换成 itch.io 正式版运行时与模型包，**游戏里的调用代码一行都不用改**。）*
+*（说明：遵循 Godot 官方插件库打包规范，仓库的 `.gitattributes` 让 GitHub ZIP 下载包仅干净地解压出 `addons/lorecore_npc/`，绝不污染 Godot 项目根目录。如需同时获取 Unity C# 示例与 Node.js 本地联调服务，请使用 `git clone https://github.com/zkggg/lorecore-unity-godot-sample.git`。）*
 
-## 它能让你的游戏 NPC 做到什么？
-
-- **不用等玩家点开聊天框——5 种游戏场景主动反应**：
-  - **自由当面对话**：讨价还价、以物易物、塞钱贿赂、赔礼道歉、威胁恐吓、打听传闻都能自然接招。
-  - **玩家路过主动搭话**：玩家 `15% 残血` 或 `拔着武器` 从旁边经过时，不用开口，贪财铁匠就会吆喝着收 30 金币帮你修破甲，药师则会主动冲出来递止血药。
-  - **旁听队友对话插嘴**：玩家在旁边和队友悄悄商量潜入路线，NPC 听见后会按自己的性格与信任度主动搭腔。
-  - **世界环境实时联动**：攻城警钟敲响、深夜暴雨或城镇庆典开启时，商人会自动落锁关店或推出庆典折扣。
-  - **目击玩家行为反应**：当场看到玩家撬锁、拔刀或救助守卫，立刻触发叫卫兵、警告或涨好感。
-- **全程不出戏、主播直播安全**：奇幻剧情里的拔剑冲突、抢劫或贿赂守卫都能 100% 按角色人设回应，绝不会冒出“作为 AI 我不能……”的出戏台词，同时自动规避现实违规风险。
-- **稳定驱动游戏逻辑与 UI**：每次回应固定输出 `{ reply, emotion, intent, arg }` 标准字段，直接连到你的商店开关、装备修理、打折改价、切表情动画，绝不乱格式报错。
-- **秒懂中英文口音与语音错字（零显存占用、小于 0.1 毫秒）**：玩家开麦被语音识别成“大开商店”、“修砖备”、“open xop”也能准确执行对应动作；平时喝水闲聊零误触。
-- **零动态库跨全平台发版**：纯原生 C# 与 GDScript 脚本，Windows、macOS、Linux、主机、手机与 WebGL 直接打包，告别跨平台插件签名报错。
-
-## 1. Unity C# 6 行接入示例（零原生 DLL）
+## 2. Unity C# 6 行接入示例（零原生 DLL）
 
 完整可运行脚本：[`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs)
 
@@ -55,17 +49,34 @@ npc.TriggerPassByBark(new[] { "low_hp" }, new[] { "night_rain" });
 npc.TriggerOverheard("Keep quiet—we sneak into the northern dragon vault tonight!");
 ```
 
-## 2. Godot 4.x GDScript 接入示例（零 GDExtension）
+## 3. 可选本地 HTTP 联调服务（零依赖 Mock 回声脚本）
 
-完整可运行脚本：[`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd)
+想在启动商业模型包之前先测试 `127.0.0.1:8787/v1/npc/turn` 本地 HTTP 联调链路？直接运行仓库自带的零依赖 Node.js 18+ 脚本即可（无需 `npm install`）：
 
-```gdscript
-intent_triggered.connect(func(intent: String, arg: String): print("触发动作: ", intent, " -> ", arg))
-speak_to_npc("open xop right now")          # 语音错字秒级识别 -> "open_shop"
-trigger_passby_bark(["weapon_drawn"])       # 玩家拔剑路过，NPC 自动出声警告！
+```bash
+# 1. 一键跑完 8 组游戏触发场景与回调格式自检（耗时小于 120 毫秒）：
+node MockServer/lorecore-mock-echo.mjs --self-test
+
+# 2. 在本地 127.0.0.1:8787/v1/npc/turn 启动联调服务：
+node MockServer/lorecore-mock-echo.mjs
 ```
 
-## 3. 六档体积自由搭配（`10 KB` → `378 MB`）
+后续换成 itch.io 正式版离线运行时与模型包，**Godot 4 与 Unity 里的调用代码一行都不用改**。
+
+## 它能让你的游戏 NPC 做到什么？
+
+- **不用等玩家点开聊天框——5 种游戏场景主动反应**：
+  - **自由当面对话**：讨价还价、以物易物、塞钱贿赂、赔礼道歉、威胁恐吓、打听传闻都能自然接招。
+  - **玩家路过主动搭话**：玩家 `15% 残血` 或 `拔着武器` 从旁边经过时，不用开口，贪财铁匠就会吆喝着收 30 金币帮你修破甲，药师则会主动冲出来递止血药。
+  - **旁听队友对话插嘴**：玩家在旁边和队友悄悄商量潜入路线，NPC 听见后会按自己的性格与信任度主动搭腔。
+  - **世界环境实时联动**：攻城警钟敲响、深夜暴雨或城镇庆典开启时，商人会自动落锁关店或推出庆典折扣。
+  - **目击玩家行为反应**：当场看到玩家撬锁、拔刀或救助守卫，立刻触发叫卫兵、警告或涨好感。
+- **全程不出戏、主播直播安全**：奇幻剧情里的拔剑冲突、抢劫或贿赂守卫都能 100% 按角色人设回应，绝不会冒出“作为 AI 我不能……”的出戏台词，同时自动规避现实违规风险。
+- **稳定驱动游戏逻辑与 UI**：每次回应固定输出 `{ reply, emotion, intent, arg }` 标准字段，直接连到你的商店开关、装备修理、打折改价、切表情动画，绝不乱格式报错。
+- **秒懂中英文口音与语音错字（零显存占用、小于 0.1 毫秒）**：玩家开麦被语音识别成“大开商店”、“修砖备”、“open xop”也能准确执行对应动作；平时喝水闲聊零误触。
+- **零动态库跨全平台发版**：纯原生 GDScript 与 C# 脚本，Windows、macOS、Linux、主机、手机与 WebGL 直接打包，告别跨平台插件签名报错。
+
+## 六档体积自由搭配（`10 KB` → `378 MB`）
 
 | 模型名称 | 体积大小 | 适合放在哪类角色上 |
 | :--- | :--- | :--- |
@@ -78,12 +89,13 @@ trigger_passby_bark(["weapon_drawn"])       # 玩家拔剑路过，NPC 自动出
 
 ## 仓库文件一览
 
+- [`addons/lorecore_npc/`](addons/lorecore_npc) — Godot 4 官方 Asset Library 标准插件（`plugin.cfg`、`LoreCoreNpc` 自定义节点、编辑器底部五通道测试台、`blacksmith_demo.tscn` 示例场景及插件内置 `README.md` / `LICENSE`）
 - [`README.md`](README.md) — English Quickstart Guide
 - [`MockServer/lorecore-mock-echo.mjs`](MockServer/lorecore-mock-echo.mjs) — 零依赖本地 `/v1/npc/turn` 联调回声脚本与 8 项自动化测试
 - [`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs) — Unity C# 可直接运行示例
-- [`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd) — Godot 4 GDScript 可直接运行示例
+- [`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd) — Godot 4 单文件极简调用脚本
 - [`Protocol/lore_npc_stimulus.schema.json`](Protocol/lore_npc_stimulus.schema.json) — 请求与返回 JSON 字段说明
-- [`LICENSE`](LICENSE) — 本仓库内示例调用脚本采用 MIT 协议
+- [`LICENSE`](LICENSE) — 标准 MIT 开源协议
 
 ## 在线试玩与正式版 SDK 获取
 
