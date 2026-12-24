@@ -2,85 +2,90 @@
 
 **[English (README.md)](README.md)** | **简体中文**
 
-为 Unity、Godot 4 与 WebGL 游戏提供 **100% 纯离线、绝不跳戏出戏的反应式 NPC 大脑矩阵**（体积覆盖 **10.2 KB** 微核至 **378 MB** 生成式 GGUF）——内置 **100% GBNF 语法状态机锁死 JSON 输出**、**5 通道游戏世界感知触发**、**小于 0.1 ms 零显存中英同音字语音纠错**，且 **零原生 C++ `.dll / .dylib / .so` 动态库依赖**。
+为 Unity、Godot 4 与 WebGL 游戏装上 **100% 纯离线、零云端账单、随时对游戏世界做出反应的智能 NPC**——提供从 **10 KB** 超轻量级到 **378 MB** 深度自由对话级的六档模型选择，支持 **5 种游戏场景主动触发**、**稳定的游戏动作与情绪回调**、**中英语音指令容错**，且**全程无需任何 C++ `.dll / .dylib / .so` 原生动态库**。
 
 [![在 itch.io 浏览器内直接试玩 1280x800 双 NPC 同屏沙盒](docs/lorecore-dual-npc-arena.png)](https://zkg699513.itch.io/lorecore-npc-studio)
 
-> **免安装 1280×800 网页端双 NPC 实时沙盒：**
-> 直接在浏览器里同屏对比两个性格截然相反的商人（火爆贪财的矮人铁匠 vs. 温和慷慨的皇家炼金术士），自由切换 `10.2 KB`、`96.9 KB`、`1.00 MB`、`9.60 MB` 四档模型与残血/拔刀状态：
+> **免安装 1280×800 网页双 NPC 实时试玩：**
+> 直接在浏览器里同时测试两个性格截然不同的角色（火爆贪财的铁匠 vs. 温和慷慨的皇家药师），实时切换 `10 KB`、`100 KB`、`1 MB`、`10 MB` 四档模型与残血/拔刀状态：
 > **[https://zkg699513.itch.io/lorecore-npc-studio](https://zkg699513.itch.io/lorecore-npc-studio)**
 
-## 30 秒本地白盒试跑（零依赖 Mock 回声测试脚本）
+## 30 秒本地联调体验（零依赖 Mock 回声测试脚本）
 
-在购买正式模型包之前，想先在自己的 Unity 或 Godot 4 工程里验证事件回调能不能跑通？本仓库附带了**零第三方依赖**的离线回声测试脚本（仅需本机装有 Node.js 18+，无需 `npm install`）：
+买正式包之前，想先在自己的 Unity 或 Godot 4 项目里试一下事件回调怎么接？直接运行仓库自带的零依赖 Mock 脚本即可（仅需 Node.js 18+，无需 `npm install`）：
 
 ```bash
-# 1. 一键运行 8 组五通道刺激、同音字语音纠错与 JSON Schema 自动化自检（耗时小于 120 ms）：
+# 1. 一键跑完 8 组游戏触发场景与回调格式自检（耗时小于 120 毫秒）：
 node MockServer/lorecore-mock-echo.mjs --self-test
 
-# 2. 在本地 127.0.0.1:8787/v1/npc/turn 启动 Mock Sidecar 服务，
-#    随后直接在 Unity 点 Play 或在 Godot 4 按 F6 即可收到实时意图回调！
+# 2. 在本地 127.0.0.1:8787/v1/npc/turn 启动联调服务，
+#    随后直接在 Unity 点 Play 或在 Godot 4 按 F6 就能看到控制台实时触发游戏动作！
 node MockServer/lorecore-mock-echo.mjs
 ```
 
-*（说明：`lorecore-mock-echo.mjs` 仅使用固定规则模拟接口回声，用于在买前零成本验证引擎状态机联调，不包含任何神经网络模型权重。后续替换为 itch.io 正式版 LoreCore Sidecar 或 `10.2 KB – 378 MB` 模型包时，**游戏端调用代码一行都不用改**。）*
+*（说明：`lorecore-mock-echo.mjs` 返回固定测试台词，方便你免费验证游戏端的回调接线；后续换成 itch.io 正式版运行时与模型包，**游戏里的调用代码一行都不用改**。）*
 
-## 为什么专门针对游戏场景重做微模型与词表裁剪？
+## 它能让你的游戏 NPC 做到什么？
 
-把通用聊天小模型直接塞进商业独立游戏里，通常会撞上三堵墙：
+- **不用等玩家点开聊天框——5 种游戏场景主动反应**：
+  - **自由当面对话**：讨价还价、以物易物、塞钱贿赂、赔礼道歉、威胁恐吓、打听传闻都能自然接招。
+  - **玩家路过主动搭话**：玩家 `15% 残血` 或 `拔着武器` 从旁边经过时，不用开口，贪财铁匠就会吆喝着收 30 金币帮你修破甲，药师则会主动冲出来递止血药。
+  - **旁听队友对话插嘴**：玩家在旁边和队友悄悄商量潜入路线，NPC 听见后会按自己的性格与信任度主动搭腔。
+  - **世界环境实时联动**：攻城警钟敲响、深夜暴雨或城镇庆典开启时，商人会自动落锁关店或推出庆典折扣。
+  - **目击玩家行为反应**：当场看到玩家撬锁、拔刀或救助守卫，立刻触发叫卫兵、警告或涨好感。
+- **全程不出戏、主播直播安全**：奇幻剧情里的拔剑冲突、抢劫或贿赂守卫都能 100% 按角色人设回应，绝不会冒出“作为 AI 我不能……”的出戏台词，同时自动规避现实违规风险。
+- **稳定驱动游戏逻辑与 UI**：每次回应固定输出 `{ reply, emotion, intent, arg }` 标准字段，直接连到你的商店开关、装备修理、打折改价、切表情动画，绝不乱格式报错。
+- **秒懂中英文口音与语音错字（零显存占用、小于 0.1 毫秒）**：玩家开麦被语音识别成“大开商店”、“修砖备”、“open xop”也能准确执行对应动作；平时喝水闲聊零误触。
+- **零动态库跨全平台发版**：纯原生 C# 与 GDScript 脚本，Windows、macOS、Linux、主机、手机与 WebGL 直接打包，告别跨平台插件签名报错。
 
-1. **告别“不点聊天框就罚站”的木头人（5 通道 `LoreNpcStimulus` 感知协议）**：真实游戏里的 NPC 不该只等玩家打字。除了当面对话（`direct_chat`），还原生支持玩家残血或拔刀经过碰撞体时**主动搭话喊话**（`proximity_passby`）、听到玩家与队友密谋时**旁听插嘴**（`overheard_chat`）、攻城警钟或暴雨降临时**自动关店防御**（`world_state_shift`），以及**目睹玩家撬锁偷窃当场抓现行**（`witnessed_action`）。
-2. **砍掉 83.8% 无关词表与“AI 客服爹味说教”**：经 **20,000 条 RPG 极端语料压测**——砍掉游戏用不到的多语种生僻字、现实股票百科与通用聊天机器人的道德说教模板后，玩家在奇幻剧情里扮演“拔刀打劫”或“塞金币贿赂守卫”时，NPC 会 100% 按角色性格愤怒叫卫兵或贪婪收钱（**0% 跳戏说教**）；同时在词表底层物理剔除现实平台违禁词 Token（占 **0 字节**权重），主播直播不踩雷。
-3. **100% 合法 JSON 与零 C++ DLL 跨平台发版**：输出严格对齐 [`Protocol/lore_npc_stimulus.schema.json`](Protocol/lore_npc_stimulus.schema.json)，绝不会因为多吐一句解释把 Unity `JsonUtility` 或 Godot `JSON.parse_string` 干崩；客户端为纯原生 C# / GDScript 脚本，跨 Windows、macOS、Linux、移动端与 WebGL 免去动态库签名噩梦。
+## 1. Unity C# 6 行接入示例（零原生 DLL）
 
-## 1. Unity C# 快速接入示例（零原生 DLL）
-
-完整可运行脚本（已内建 Mock 联调桩，拖进空物体即可点 Play）：[`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs)
+完整可运行脚本：[`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs)
 
 ```csharp
 npc.OnIntentTriggered += (intent, arg) => Debug.Log($"[LoreCore Intent] {intent}({arg})");
 
-// 1. 自由复合对话：一句话同时包含“夸手艺套近乎 + 救过商队求打八五折”
+// 1. 自由对话：一句话里同时夸手艺套近乎 + 求打八五折
 npc.SpeakToNpc("Masterwork blades! Since we rescued your supply wagon, can you shave 15% off?");
 
-// 2. 碰撞体路过自主搭话：无需打开聊天框，玩家 15% 残血淋雨路过铁匠铺时自动触发！
+// 2. 路过主动搭话：无需点聊天框，玩家残血淋雨经过铁匠铺时自动触发！
 npc.TriggerPassByBark(new[] { "low_hp" }, new[] { "night_rain" });
 
-// 3. 旁听插嘴：NPC 听到玩家在旁边和队友悄悄商量夜袭北门龙库
+// 3. 旁听插嘴：NPC 听到玩家在旁边和队友商量夜探龙库
 npc.TriggerOverheard("Keep quiet—we sneak into the northern dragon vault tonight!");
 ```
 
-## 2. Godot 4.x GDScript 快速接入示例（零 GDExtension）
+## 2. Godot 4.x GDScript 接入示例（零 GDExtension）
 
 完整可运行脚本：[`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd)
 
 ```gdscript
 intent_triggered.connect(func(intent: String, arg: String): print("触发动作: ", intent, " -> ", arg))
-speak_to_npc("open xop right now")          # 小于 0.1ms 零显存语音同音纠错 -> "open_shop"
-trigger_passby_bark(["weapon_drawn"])       # 玩家拔剑路过，守卫/商人自动出声警告！
+speak_to_npc("open xop right now")          # 语音错字秒级识别 -> "open_shop"
+trigger_passby_bark(["weapon_drawn"])       # 玩家拔剑路过，NPC 自动出声警告！
 ```
 
-## 3. 六档具名模型体积阶梯（`10.2 KB` → `378 MB`）
+## 3. 六档体积自由搭配（`10 KB` → `378 MB`）
 
-| 模型代号 | 体积占用 | 加载方式 | 适用游戏场景 |
-| :--- | :--- | :--- | :--- |
-| `LoreSpark-10K` | `10.2 KB` Int8 | 0 ms 内联瞬启 | 超轻量 WebGL 小游戏、同屏百人背景村民路过喊话 |
-| `LorePulse-100K` | `96.9 KB` Int8 | 0 ms 默认常驻 | 意图路由 + 玩家语气情绪感知 + 话题关键词回声 |
-| `LoreWeave-1M` | `1.00 MB` Int8 | 按需流式加载 | 单句拆解“套近乎+砍价”等复合双意图、旁听传感器 |
-| `LoreSoul-10M` | `9.60 MB` Int8 | 按需流式加载 | 基于 `[脾气, 贪婪, 信任度]` 三维性格与动作神态动态合成台词 |
-| `LoreBrain-0.6B` | `50–378 MB` GGUF | 本地 Sidecar / Pro 包 | 无思索延迟微调生成式 RPG 大核，支持完全自由长对话 |
-| `LoreTitan-1.7B` | 工作室定制蒸馏 | 按世界观专属裁剪 | 多阵营长线记忆、大型复杂世界观设定集专属定制 |
+| 模型名称 | 体积大小 | 适合放在哪类角色上 |
+| :--- | :--- | :--- |
+| `LoreSpark-10K` | `10.2 KB` | 超轻量 WebGL 网页游戏、同屏成百上千的背景路人村民 |
+| `LorePulse-100K` | `96.9 KB` | 能听出玩家客气或挑衅语气、顺着话题回应的常规商人守卫 |
+| `LoreWeave-1M` | `1.00 MB` | 能同时处理玩家复合诉求（如套近乎+砍价）与旁听传闻的角色 |
+| `LoreSoul-10M` | `9.60 MB` | 受 `[脾气, 贪婪, 信任度]` 滑杆实时驱动、带神态动作描写的特色 NPC |
+| `LoreBrain-0.6B` | `50–378 MB` (Pro) | 支持完全自由长对话的重要剧情角色与核心同伴 |
+| `LoreTitan-1.7B` | 工作室专属定制 | 按你游戏自己的世界观设定、阵营关系与专属动作指令量身定制 |
 
-## 仓库目录结构
+## 仓库文件一览
 
-- [`README.md`](README.md) — English Quickstart & Architecture Guide
-- [`MockServer/lorecore-mock-echo.mjs`](MockServer/lorecore-mock-echo.mjs) — 零依赖本地 `/v1/npc/turn` Mock 回声服务与 8 项协议自检脚本
-- [`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs) — Unity C# 可直接运行示例与 Mock 联调客户端
+- [`README.md`](README.md) — English Quickstart Guide
+- [`MockServer/lorecore-mock-echo.mjs`](MockServer/lorecore-mock-echo.mjs) — 零依赖本地 `/v1/npc/turn` 联调回声脚本与 8 项自动化测试
+- [`Unity/BlacksmithShopTrigger.cs`](Unity/BlacksmithShopTrigger.cs) — Unity C# 可直接运行示例
 - [`Godot4/blacksmith_shop_trigger.gd`](Godot4/blacksmith_shop_trigger.gd) — Godot 4 GDScript 可直接运行示例
-- [`Protocol/lore_npc_stimulus.schema.json`](Protocol/lore_npc_stimulus.schema.json) — 五通道请求 `LoreTurnRequest` 与响应 `LoreTurnResponse` JSON Schema
-- [`LICENSE`](LICENSE) — 本仓库内示例脚本与协议 Schema 均采用 MIT 开源协议
+- [`Protocol/lore_npc_stimulus.schema.json`](Protocol/lore_npc_stimulus.schema.json) — 请求与返回 JSON 字段说明
+- [`LICENSE`](LICENSE) — 本仓库内示例调用脚本采用 MIT 协议
 
-## 在线试玩与完整商业授权 SDK
+## 在线试玩与正式版 SDK 获取
 
-- **在线双 NPC 网页试玩 & 完整 SDK 下载**：[https://zkg699513.itch.io/lorecore-npc-studio](https://zkg699513.itch.io/lorecore-npc-studio)
-- **v1.1 首发技术日志 & 20,000 条词表裁剪实测报告**：[前往 itch.io 阅读](https://zkg699513.itch.io/lorecore-npc-studio/devlog/1902914/lorecore-v11-launch-5-autonomous-npc-trigger-modes-6-named-brains-10kb378mb-20k-game-slim-benchmark)
+- **网页直接试玩双 NPC 沙盒 & 下载完整商业版 SDK**：[https://zkg699513.itch.io/lorecore-npc-studio](https://zkg699513.itch.io/lorecore-npc-studio)
+- **版本更新日志**：[https://zkg699513.itch.io/lorecore-npc-studio/devlog](https://zkg699513.itch.io/lorecore-npc-studio/devlog)
